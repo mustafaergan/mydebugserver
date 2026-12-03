@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MyDebug Server configuration",
+  "type": "object",
+  "allowComments": true,
+  "allowTrailingCommas": true,
+  "properties": {
+    "servers": {
+      "type": "array",
+      "description": "The servers shown in the MyDebug Server view.",
+      "items": { "$ref": "#/definitions/server" }
+    },
+    "groups": {
+      "type": "array",
+      "description": "Servers started and stopped together.",
+      "items": {
+        "type": "object",
+        "required": ["name", "servers"],
+        "properties": {
+          "name": { "type": "string" },
+          "servers": { "type": "array", "items": { "type": "string" }, "description": "Server names, in start order." }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "stringOrList": {
+      "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+    },
+    "server": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "type": "string", "description": "Unique name shown in the view." },
+        "type": {
+          "enum": ["tomcat", "npm", "java", "command"],
+          "enumDescriptions": [
+            "Apache Tomcat with web applications deployed to it.",
+            "A script of a package.json (npm, yarn, pnpm or bun).",
+            "A Java application: a runnable jar (Spring Boot, ...) or a main class.",
+            "Any command line (Maven, Gradle, Python, Docker, ...)."
+          ]
+        },
+        "cwd": { "type": "string", "description": "Working folder. Relative paths start at the workspace folder." },
+        "env": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Environment variables." },
+        "envFile": { "type": "string", "description": "File with KEY=VALUE lines added to the environment." },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "Port the server listens on. The server counts as started when the port answers; a start is refused when the port is taken. For Tomcat this is written into server.xml." },
+        "url": { "type": "string", "description": "Address opened in the browser. Default: http://localhost:<port>/ (Tomcat: the first deployment)." },
+        "readyPattern": { "type": "string", "description": "Regular expression. The server counts as started when its output matches, instead of waiting for the port." },
+        "openBrowser": { "type": "boolean", "description": "Open the address in the browser once the server is up. Default: true for Tomcat, false otherwise." },
+        "beforeLaunch": { "type": "array", "items": { "type": "string" }, "description": "Commands run in the working folder before every start, for example \"mvn -q package\". A failing command cancels the start." },
+        "dependsOn": { "type": "array", "items": { "type": "string" }, "description": "Servers started, and waited for, before this one." },
+        "startTimeout": { "type": "integer", "minimum": 1, "description": "Seconds to wait for the port or the pattern. Default 120." },
+        "javaHome": { "type": "string", "description": "JDK for this server (tomcat, java)." },
+        "vmArgs": { "$ref": "#/definitions/stringOrList", "description": "JVM options, for example \"-Xmx1g -Dspring.profiles.active=dev\" (tomcat, java)." },
+        "debugPort": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "Port the JVM listens on for the debugger when started with Debug. Default: a free port." },
+        "home": { "type": "string", "description": "Tomcat folder (the one that contains bin and conf). It is never modified; the server runs with its own CATALINA_BASE." },
+        "confDir": { "type": "string", "description": "Folder whose files (server.xml, context.xml, tomcat-users.xml, ...) replace Tomcat's own conf files." },
+        "shutdownPort": { "type": "integer", "description": "Tomcat shutdown port. Default: a free port." },
+        "deployments": {
+          "type": "array",
+          "description": "Web applications deployed to Tomcat.",
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string", "description": "A .war file or an exploded web application folder (the one that contains WEB-INF)." },
+              "context": { "type": "string", "description": "Context path, \"/\" for the root application. Default: the file or folder name." },
+              "reloadable": { "type": "boolean", "description": "Tomcat reloads the application when classes or libraries change. Default: true for folders." }
+            }
+          }
+        },
+        "script": { "type": "string", "description": "Script of package.json to run. Default \"start\"." },
+        "packageManager": { "enum": ["npm", "yarn", "pnpm", "bun"], "description": "Default: chosen by the lock file in the folder." },
+        "args": { "$ref": "#/definitions/stringOrList", "description": "Arguments passed to the script or to the Java application." },
+        "jar": { "type": "string", "description": "Runnable jar (java)." },
+        "mainClass": { "type": "string", "description": "Main class, used when there is no jar (java)." },
+        "classpath": { "type": "array", "items": { "type": "string" }, "description": "Class path for mainClass (java)." },
+        "command": { "type": "string", "description": "Command line, run in a shell (command)." },
+        "debugCommand": { "type": "string", "description": "Command line used instead of \"command\" when the server is started with Debug." }
+      }
+    }
+  }
+}

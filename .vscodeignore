@@ -1,0 +1,10 @@
+src/**
+scripts/**
+test/**
+node_modules/**
+.test-tmp/**
+tsconfig.json
+**/*.map
+**/*.ts
+*.vsix
+.gitignore
