@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Fixed: npm arguments containing shell characters such as `|` or `&` were not quoted.
+- Fixed: a server removed from the file while running was force-killed after it had already stopped cleanly.
+- A failed debugger attach is shown as an error; a deployment `context` that is not text is reported as a configuration problem.
+
 ## 0.2.0
 
 - Edit Configurations: a form for the servers (tabs Server, Deployment, Startup, Before launch; OK, Cancel, Apply).

@@ -2,7 +2,7 @@
   "name": "mydebug-server",
   "displayName": "MyDebug Server",
   "description": "Run, debug, restart and watch your servers from one view: Tomcat with deployments, npm scripts, Java applications and any other command.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "optona",
   "license": "Apache-2.0",
   "icon": "images/icon.png",
