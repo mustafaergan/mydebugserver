@@ -43,8 +43,11 @@ function jdwp(port: number): string {
     return `-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:${port}`;
 }
 
+/** Quotes an argument for a shell command line: spaces and shell characters such as | & < > ^ stay literal. */
 function quote(arg: string): string {
-    return /[\s"]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg;
+    if (arg !== '' && !/[\s"'&|<>^()`$;*?]/.test(arg)) return arg;
+    if (process.platform !== 'win32') return `'${arg.replace(/'/g, `'\\''`)}'`;
+    return `"${arg.replace(/"/g, '\\"')}"`;
 }
 
 /** HTTP port written in the server.xml that will be used, when the configuration names none. */

@@ -199,6 +199,7 @@ function checkServer(item: unknown, seen: Set<string>): string | undefined {
                 if (!Array.isArray(s.deployments)) return '"deployments" must be a list.';
                 for (const d of s.deployments) {
                     if (!d || typeof d.path !== 'string' || !d.path) return 'every deployment needs a "path".';
+                    if (d.context !== undefined && typeof d.context !== 'string') return 'a deployment "context" must be text.';
                 }
             }
             break;

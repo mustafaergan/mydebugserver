@@ -210,8 +210,8 @@ class Host implements vscode.TreeDataProvider<Node>, vscode.Disposable {
         for (const [id, entry] of this.entries) {
             if (seen.has(id)) continue;
             // removed from the file: nothing would be left to stop it with
-            void entry.server.stop();
-            entry.server.removeAllListeners();
+            // the listeners go only after the stop: stop() itself waits for the state events
+            void entry.server.stop().finally(() => entry.server.removeAllListeners());
             this.consoles.get(id)?.dispose();
             this.consoles.delete(id);
             this.entries.delete(id);
@@ -236,7 +236,8 @@ class Host implements vscode.TreeDataProvider<Node>, vscode.Disposable {
             entry.inspectors = 0;
             this.consoles.get(id)?.clear();
         });
-        entry.server.on('debugger', (info: DebuggerInfo) => void this.attachDebugger(entry, info));
+        entry.server.on('debugger', (info: DebuggerInfo) => this.attachDebugger(entry, info).catch(e =>
+            void vscode.window.showErrorMessage(`Could not attach the debugger to ${entry.cfg.name}: ${(e as Error).message}`)));
         return entry;
     }
 
